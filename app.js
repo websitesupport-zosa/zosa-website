@@ -25,7 +25,7 @@
 
 /* ---------- where each page sits in the menu ----------
    Used to decide which way the circle spins on the way out. */
-var ZOSA_ORDER = ['/', '/supper/', '/graceabides/', '/scribe/', '/contact/'];
+var ZOSA_ORDER = ['/', '/supper/', '/graceabides/', '/scribe/', '/oncare/', '/contact/'];
 function zosaIndex(path){
   path = path.replace(/index\.html$/, '');
   if (path.length > 1 && path.slice(-1) !== '/') path += '/';
@@ -396,7 +396,7 @@ window.ZOSA_INTRO_PENDING = !!document.getElementById('intro') &&
 })();
 
 /* ---------- mobile menu ----------
-   Below 940px the tab row is a panel; this opens and closes it. */
+   Below 1080px the tab row is a panel; this opens and closes it. */
 (function(){
   var toggle = document.getElementById('navToggle');
   var menu   = document.getElementById('menu');
@@ -427,7 +427,7 @@ window.ZOSA_INTRO_PENDING = !!document.getElementById('intro') &&
   });
 
   window.addEventListener('resize', function(){
-    if (window.innerWidth > 940) setOpen(false);
+    if (window.innerWidth > 1080) setOpen(false);   /* keep in step with styles.css */
   });
 })();
 
@@ -580,7 +580,7 @@ window.ZOSA_INTRO_PENDING = !!document.getElementById('intro') &&
     });
 
     var reachX = Math.max(120, wrapW / 2 - cardW / 2 - 10);
-    var nearest = Infinity, all = [];
+    var nearest = Infinity, closest = Infinity, all = [];
     for (i = 0; i < cards.length && i < 6; i++){
       var el = cards[i];
       var tx = (parseFloat(el.getAttribute('data-fx')) || 0) * reachX;
@@ -589,6 +589,11 @@ window.ZOSA_INTRO_PENDING = !!document.getElementById('intro') &&
       el.style.setProperty('--rad', Math.round(rad) + 'px');
       el.style.setProperty('--ang', (Math.atan2(ty, tx) * 180 / Math.PI).toFixed(2) + 'deg');
       nearest = Math.min(nearest, rad);
+      /* how close the card's own rectangle comes to the centre, height
+         included, so a tall narrow card's corner is not missed */
+      var dx = Math.max(Math.abs(tx) - cardW / 2, 0);
+      var dy = Math.max(Math.abs(ty) - slot[i] / 2, 0);
+      closest = Math.min(closest, Math.sqrt(dx * dx + dy * dy));
       all.push({el: el, rad: rad});
     }
 
@@ -601,7 +606,21 @@ window.ZOSA_INTRO_PENDING = !!document.getElementById('intro') &&
     });
 
     var clear = 2 * (nearest - cardW / 2 - 12);
-    root.setProperty('--stage', Math.max(260, Math.floor(Math.min(1400, wrapH, clear))) + 'px');
+    var stage = Math.max(260, Math.floor(Math.min(1400, wrapH, clear)));
+
+    /* The white disc is 470 design units across, and a design unit never
+       drops below 0.78px (styles.css, --u), so the disc stops shrinking at
+       about 367px even when the stage does. Between roughly 900 and 1050px
+       wide that left it sitting on top of the cards. If the disc, at the size
+       it will really render, would touch any card, there is no room for the
+       circle layout here: use the stacked one instead. */
+    var discR = Math.max(stage * 470 / 810, 470 * 0.78) / 2;
+    if (discR + 6 > closest){
+      document.body.classList.add('flow');
+      document.documentElement.style.removeProperty('--stage');
+      return;
+    }
+    root.setProperty('--stage', stage + 'px');
   }
 
   window.addEventListener('resize', fit);

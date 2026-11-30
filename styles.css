@@ -115,10 +115,12 @@ body.flow{height:auto; min-height:100svh; overflow:auto; display:block}
 .menu .sep{width:1px; height:18px; background:var(--line); margin:0 5px}
 
 /* ---------- hamburger (phones and small tablets) ----------
-   Five tabs will not sit on one line under ~940px, so below that the menu
-   collapses into a panel under the bar and this button opens it. */
+   Six tabs stop fitting on one line at about 1040px (measured), so below
+   1080 — a little headroom for fonts that render wider on other systems —
+   the menu collapses into a panel under the bar and this button opens it.
+   The same number is in app.js. */
 .navtoggle{display:none}
-@media (max-width:940px){
+@media (max-width:1080px){
   .topbar{padding:12px 16px; flex-wrap:nowrap; gap:12px}
 
   .navtoggle{
@@ -299,7 +301,10 @@ main{flex:1 1 auto; min-height:0; display:flex; position:relative}
 .chip{
   font-family:var(--mono); font-size:.68em; letter-spacing:.06em;
   background:var(--accent-soft); color:var(--accent);
-  border-radius:999px; padding:.34em .66em; white-space:nowrap;
+  border-radius:999px; padding:.34em .66em;
+  /* one line wherever it fits; a long chip in a narrow card (Scribe's DPDP
+     chip on a portrait iPad Pro) wraps inside its pill instead of poking out */
+  max-width:100%; text-wrap:balance;
 }
 .node .stat{
   font-family:var(--display); font-size:2.05em; font-weight:600;
