@@ -25,7 +25,7 @@
 
 /* ---------- where each page sits in the menu ----------
    Used to decide which way the circle spins on the way out. */
-var ZOSA_ORDER = ['/', '/supper/', '/graceabides/', '/scribe/', '/oncare/', '/contact/'];
+var ZOSA_ORDER = ['/', '/supper/', '/graceabides/', '/scribe/', '/oncare/', '/contact/', '/legal/'];
 function zosaIndex(path){
   path = path.replace(/index\.html$/, '');
   if (path.length > 1 && path.slice(-1) !== '/') path += '/';
